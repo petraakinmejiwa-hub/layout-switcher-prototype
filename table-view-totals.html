@@ -122,15 +122,18 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .cl{background:var(--s1);border-radius:8px;margin:4px 8px 8px;overflow:hidden}
 .clh{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;font:500 13px Roboto,Arial,sans-serif;color:var(--c1)}
 .clh i{flex:1}.clh>svg{width:18px;height:18px;color:var(--c2);margin-left:10px}.clh .pin{color:var(--c2)}
-.mc{position:relative;padding:30px 12px 14px;border-top:1px solid var(--a10)}
-.mc .fav{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:var(--c2);display:grid}.mc .fav svg{width:18px;height:18px}
-.when{font:600 13px Roboto,Arial,sans-serif;color:var(--c2);margin-bottom:6px}.when .lv{color:var(--live)}
-.teams{display:flex;align-items:center;gap:6px;font:700 15px Roboto,Arial,sans-serif}.teams span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teams em{font-style:normal;color:var(--live)}
+.mc{position:relative;padding:10px 0 12px;border-top:1px solid var(--a10)}
+.mtop{display:flex;align-items:center;gap:8px;padding:0 12px 0 16px}.tt{flex:1;min-width:0}
+.mc .fav{color:var(--c2);display:grid;place-items:center;width:32px;height:32px;flex:none}.mc .fav svg{width:18px;height:18px}
+.when{font:600 12px Roboto,Arial,sans-serif;color:var(--c2);margin-bottom:6px}.when .lv{color:var(--live)}
+.teams{display:flex;align-items:center;gap:6px;font:700 14px Roboto,Arial,sans-serif}.teams span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teams em{font-style:normal;color:var(--live)}
 .jy{flex:none}
-.mkn{font:400 13px Roboto,Arial,sans-serif;color:var(--c3);margin:14px 0 6px}
+.mks{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:12px 16px 0;scroll-padding:0 16px}.mks::-webkit-scrollbar{display:none}
+.mk1{flex:none;width:calc(100% - 16px);scroll-snap-align:start}
+.mkn{font:400 12px Roboto,Arial,sans-serif;color:var(--c3);margin:0 0 6px}
 .mc .btns{display:flex;gap:4px}
 .mc .btns .odd{flex:1;height:40px;border-radius:6px;background:rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;padding:0 10px}
-.mc .btns .odd .k{font:400 13px Roboto,Arial,sans-serif;color:var(--c2)}.mc .btns .odd .v{font:700 14px Roboto,Arial,sans-serif}
+.mc .btns .odd .k{font:400 12px Roboto,Arial,sans-serif;color:var(--c2);white-space:nowrap}.mc .btns .odd .v{font:700 14px Roboto,Arial,sans-serif}
 .mc .btns .odd.sel{background:var(--brand)}.mc .btns .odd.sel .k{color:#000}
 .mc .btns .tri,.mc .btns s{display:none}.mc .btns .odd.lock{justify-content:center}
 .si{display:block;flex:none}
@@ -315,20 +318,21 @@ function renderCards(){
   const foot=S.sport==='fotbal';let n=0;
   return ls.map(l=>'<section class="cl"><div class="clh">'+IC[sp().ic].replace('width="14" height="14"','width="16" height="16"')+'<b>'+l.n+'</b><span class="pin">'+IC.pin+'</span><i></i>'+IC.chart+IC.info+IC.up+'</div>'+
     visible(l).map(e=>{
-      const m=S.smart?(e.live||n++%2===0?sp().markets[0]:sp().markets.find(x=>x.kind==='tot')||sp().markets[0]):mkt();
-      const os=oddsOf(e,m,l);
-      const lab=m.kind==='tot'?[m.lab[0]+' '+l.line,m.lab[1]+' '+l.line]:m.lab;
+      const first=S.smart?(e.live||n++%2===0?sp().markets[0]:sp().markets.find(x=>x.kind==='tot')||sp().markets[0]):mkt();
+      const ms=[first,...sp().markets.filter(x=>x!==first)];
       const sc=e.live&&e.sc?' <em>'+e.sc[0]+' : '+e.sc[1]+'</em> ':' - ';
-      return '<article class="mc"><button class="fav" aria-label="Add to favourites">'+IC.staro+'</button>'+
-        '<div class="when">'+(e.live?'<span class="lv">'+clock(e).replace(/<[^>]+>/g,'')+'</span>':'Today '+e.t)+'</div>'+
-        '<div class="teams">'+(foot?IC.j0:'')+'<span>'+e.h+sc+e.a+'</span>'+(foot?IC.j1:'')+'</div>'+
-        '<div class="mkn">'+m.name+(m.kind==='tot'?' '+l.line:'')+'</div>'+
-        '<div class="btns">'+os.map((o,i)=>{const h=oddHTML(o,keyOf(e,m,l,i));return o.lock?h:h.replace('<span class="v','<span class="k">'+lab[i]+'</span><span class="v')}).join('')+'</div></article>';
+      return '<article class="mc" data-e="'+e.id+'"><div class="mtop"><div class="tt"><div class="when">'+(e.live?'<span class="lv">'+clock(e).replace(/<[^>]+>/g,'')+'</span>':'Today '+e.t)+'</div>'+
+        '<div class="teams">'+(foot?IC.j0:'')+'<span>'+e.h+sc+e.a+'</span>'+(foot?IC.j1:'')+'</div></div>'+
+        '<button class="fav" aria-label="Add to favourites">'+IC.staro+'</button></div>'+
+        '<div class="mks">'+ms.map(m=>{const os=oddsOf(e,m,l);const lab=m.kind==='tot'?[m.lab[0]+' '+l.line,m.lab[1]+' '+l.line]:m.lab;
+          return '<div class="mk1"><div class="mkn">'+m.name+(m.kind==='tot'?' '+l.line:'')+'</div><div class="btns">'+os.map((o,i)=>{const h=oddHTML(o,keyOf(e,m,l,i));return o.lock?h:h.replace('<span class="v','<span class="k">'+lab[i]+'</span><span class="v')}).join('')+'</div></div>'}).join('')+'</div></article>';
     }).join('')+'</section>').join('');
 }
 function render(){
   renderChips();
+  const keep={};document.querySelectorAll('.mc').forEach(c=>{const m=c.querySelector('.mks');if(m&&m.scrollLeft)keep[c.dataset.e]=m.scrollLeft});
   $('list').innerHTML=S.compact?renderTable():renderCards();
+  for(const k in keep){const m=document.querySelector('.mc[data-e="'+k+'"] .mks');if(m)m.scrollLeft=keep[k]}
   const n=S.sel.size;const t=$('tickets');const b=t.querySelector('.badge');
   if(n){if(b)b.textContent=n;else t.insertAdjacentHTML('beforeend','<span class="badge">'+n+'</span>')}else if(b)b.remove();
   placeMenu();stuck();

@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Layout switcher – table view prototype</title>
-<meta name="claude:search" content="Clickable mobile prototype of a sportsbook event list in a dark yellow theme. Switch sports and markets, toggle Compact between table and card view, change the Over/Under line per league and scroll to see the tournament header stick to the top. Resembles a betting app's upcoming events screen.">
+<meta name="claude:search" content="Clickable iPhone 16 sized prototype of a sportsbook event list in a dark yellow theme. Switch sports and markets, toggle Compact between table and card view, change the Over/Under line per league and scroll to see the tournament header stick to the top. Resembles a betting app's upcoming events screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a shipped Fortuna Dark app screen, presented on a quiet studio table
-   IDEA: the phone is the deliverable; a slim guide beside it lists what to try
+   IDEA: the bare iPhone 16 screen (393 x 852) is the whole page
    PICTURE: the live phone prototype itself, full height
    COLOUR and TYPE: NDS Fortuna Dark tokens (brand #ffdb01 on #0e0e11), Roboto + Inter
-   LAYOUT: guide left, phone right on desktop; phone fills the screen below 600px */
+   LAYOUT: screen centred on black; fills the viewport on a phone */
 :root{
   --brand:#ffdb01;--onbrand:#000;--nav:#0e0e11;--s2:#18181e;--s1:#22222a;--action:#363644;
   --a10:rgba(255,255,255,.1);--a20:rgba(255,255,255,.2);--c1:#fff;--c2:#dfdfe6;--c3:#b0b0c0;
@@ -25,22 +25,10 @@
 body{background:var(--stage);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
-.stage{min-height:100vh;display:flex;justify-content:center;align-items:center;gap:48px;padding:24px}
-.guide{width:300px;flex:none}
-.guide h1{font-size:26px;line-height:1.1;margin-bottom:8px;text-wrap:balance}
-.guide p{color:var(--muted);font-size:14px;margin-bottom:16px}
-.guide h2{font-size:12px;color:var(--muted);font-weight:600;margin:18px 0 8px}
-.jump{display:grid;gap:6px}
-.jump button{text-align:left;padding:10px 12px;border-radius:10px;background:rgba(127,127,140,.12);font-size:14px;font-weight:600;min-height:44px}
-.jump button.on{background:#16161c;color:#ffdb01}
-:root[data-theme=dark] .jump button.on{background:#ffdb01;color:#000}
-.guide ol{padding-left:18px;font-size:14px;color:var(--muted)}
-.guide li{margin-bottom:6px}
-.guide small{display:block;margin-top:14px;color:var(--muted);font-size:12px}
-.phone{width:375px;height:min(812px,calc(100vh - 48px));min-height:600px;background:var(--nav);border-radius:44px;
-  box-shadow:0 0 0 10px #111,0 0 0 11px #3a3a44,0 30px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;
+.stage{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;background:#000}
+.phone{width:393px;height:852px;max-height:100vh;max-height:100dvh;background:var(--nav);overflow:hidden;display:flex;flex-direction:column;
   position:relative;color:var(--c1);font-family:Roboto,system-ui,sans-serif;flex:none}
-.status{height:44px;background:var(--brand);color:#000;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0;font:600 14px Inter,Arial,sans-serif;flex:none}
+.status{height:54px;background:var(--brand);color:#000;display:flex;align-items:center;justify-content:space-between;padding:14px 32px 0;font:600 15px Inter,Arial,sans-serif;flex:none}
 .top{height:52px;background:var(--brand);display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 22px;flex:none}
 .logo{font:800 20px Inter,Arial,sans-serif;letter-spacing:.28em;color:#000}
 .top .ic{display:flex;gap:14px;align-items:center;color:#000}
@@ -140,33 +128,17 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .card .btns .odd .k{font:400 12px Roboto,Arial,sans-serif;color:var(--c3)}
 .card .btns .odd.sel{background:var(--brand)}.card .btns .odd.sel .k{color:#000}
 .card .btns .tri{display:none}
-.nav{height:56px;background:var(--nav);border-top:1px solid var(--a10);display:flex;flex:none;padding-bottom:4px}
+.nav{height:82px;background:var(--nav);border-top:1px solid var(--a10);display:flex;flex:none;padding-bottom:30px}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 10px Roboto,Arial,sans-serif;color:var(--c2);position:relative}
 .nav button.on{color:var(--brand)}
 .nav .badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:16px;height:16px;border-radius:8px;background:var(--brand);color:#000;font:700 10px Roboto,Arial,sans-serif;display:grid;place-items:center;padding:0 4px}
 .note{font:400 11px Roboto,Arial,sans-serif;color:var(--c3);text-align:center;padding:14px 16px 24px}
-@media (max-width:760px){.guide{display:none}.stage{padding:0}.phone{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;box-shadow:none}}
+@media (max-width:440px){.phone{width:100%;height:100vh;height:100dvh;max-height:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="stage">
-  <aside class="guide">
-    <h1>Layout switcher prototype</h1>
-    <p>Fortuna Dark, table view (Compact on). Sample events and odds.</p>
-    <h2>Jump to a screen</h2>
-    <div class="jump" id="jump"></div>
-    <h2>Try this</h2>
-    <ol>
-      <li>Scroll the table. The tournament header sticks under the top bar and is replaced by the next tournament as you reach it.</li>
-      <li>On a totals market, tap the line (5.5 ▾) in the top tournament header to change the Over/Under line for the whole table.</li>
-      <li>Tap Live to hide or show live games.</li>
-      <li>Tap a market chip to change every row at once.</li>
-      <li>Tap odds to add them to the betslip (Tickets).</li>
-      <li>Turn Compact off for card view with Smart Odds.</li>
-    </ol>
-    <small>Live clocks and odds move faster than real time so the behaviour is visible.</small>
-  </aside>
 
   <div class="phone" id="phone">
     <div class="status"><span>9:41</span><span>●●● 100%</span></div>
@@ -339,7 +311,6 @@ function renderChips(){
   $('markets').innerHTML='<button class="chip live'+(S.live?' on':'')+'" id="live" aria-pressed="'+S.live+'"><i></i>Live</button><span class="vdiv"></span>'+
     (S.compact?'':'<button class="chip mk'+(S.smart?' on':'')+'" data-mk="smart">Smart Odds</button>')+ms;
   $('all').textContent=sp().all;
-  document.querySelectorAll('#jump button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.sport+'/'+(S.smart?'smart':S.mk)&&S.compact));
 }
 function renderTable(){
   const m=mkt();const w=m.kind==='3'?156:140;
@@ -404,15 +375,10 @@ document.addEventListener('click',ev=>{
     const [s,,x]=t.dataset.set.split(/[\/|]/);SPORTS.find(z=>z.id===s).leagues.forEach(l=>l.line=+x);S.menu=null;render();
     document.querySelectorAll('.tbl .row .odd:not(.lock)').forEach(o=>o.classList.add('flash'));return}
   if(t.dataset.k){S.sel.has(t.dataset.k)?S.sel.delete(t.dataset.k):S.sel.add(t.dataset.k);render();return}
-  if(t.dataset.j){const [s,m]=t.dataset.j.split('/');S.sport=s;S.compact=true;$('tog').setAttribute('aria-checked','true');S.smart=false;S.mk=m;S.menu=null;render();
-    const tb=$('sports');sc.scrollTo({top:tb.offsetTop-8,behavior:'smooth'});return}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.menu){S.menu=null;render()}});
 window.addEventListener('resize',()=>{placeMenu();stuck()});
 
-// guide shortcuts
-const J=[['basket/mw','Basketball – Winner'],['hokej/mw','Ice Hockey – 1X2'],['pozemni/mw','Field Hockey – 1X2'],['hokej/tot','Ice Hockey – Totals'],['basket/tot','Basketball – Total Points'],['fotbal/tot','Football – Total Goals'],['tenis/mw','Tennis – Match Winner']];
-$('jump').innerHTML=J.map(([k,n])=>'<button data-j="'+k+'">'+n+'</button>').join('');
 
 // live behaviour: clocks tick, odds move
 setInterval(()=>{

@@ -54,7 +54,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.1);font:500 13px Inter,Arial,sans-serif;display:flex;align-items:center;gap:6px;border:1.5px solid transparent;white-space:nowrap}
 .chip.sp.on{border-color:var(--brand);font-weight:600}
-.chip.mk{background:transparent;border-color:var(--a20)}.chip.mk.on{background:rgba(255,255,255,.1)}
+.chip.mk{background:rgba(255,255,255,.1);border-color:transparent}.chip.mk.on{background:transparent;border-color:var(--c2)}
 .chip.mk.on{border-color:var(--c2);font-weight:600}
 .chip.live{border-color:var(--a20)}
 .chip.live i{width:7px;height:7px;border-radius:50%;background:var(--c3)}
@@ -69,7 +69,8 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .lh .ln{padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
 .lh .lbl{display:flex;visibility:hidden}
 .lh.first .lbl,.lh.stuck .lbl{visibility:visible}
-.lh .pill{visibility:hidden}.lh.first .pill,.lh.stuck .pill{visibility:visible}
+.lh .pill{display:none}.lh.first .pill,.lh.stuck .pill{display:flex}
+.lh .ln{grid-column:1}.lh .pill{grid-column:2}.lh .lbl{grid-column:3}.lh .pin{grid-column:4}
 .lh.stuck{box-shadow:0 4px 8px rgba(0,0,0,.35)}
 .lbl span{flex:1;text-align:center;font:500 12px Roboto,Arial,sans-serif;color:var(--c2)}
 .pin{display:grid;place-items:center;color:var(--c3)}.pin svg{width:18px;height:18px}.odd.lock svg{width:16px;height:16px}.pill svg{width:12px;height:12px}.pill svg.dn{transform:rotate(180deg)}.pill.open svg.dn{transform:none}
@@ -85,7 +86,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .tc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px Roboto,Arial,sans-serif;white-space:nowrap}
 .tc .clk{color:var(--live)}
 .tc svg{color:var(--c1);width:14px;height:14px}
-.nm{display:flex;flex-direction:column;justify-content:center;gap:4px;padding-right:8px}
+.nm{display:flex;flex-direction:column;justify-content:center;gap:4px;padding-right:12px;position:relative}.nm::after{content:"";position:absolute;right:0;top:10px;bottom:10px;width:1px;background:var(--a10)}
 .nm div{display:flex;gap:6px;justify-content:space-between;font:600 13px Roboto,Arial,sans-serif}
 .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nm em{font-style:normal;display:flex;gap:6px;flex:none}
@@ -115,8 +116,8 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 @keyframes swap{from{opacity:0;transform:translateY(5px)}}
 @keyframes glow{from{background:rgba(255,255,255,.08)}}
 .mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 11px Roboto,Arial,sans-serif;color:var(--c2)}
-.mr svg{color:var(--c3);width:18px;height:18px}.mr span{border:1px solid var(--a20);border-radius:4px;padding:1px 4px;line-height:14px}
-.all{display:block;margin:12px 8px 0;width:calc(100% - 16px);height:44px;border-radius:6px;background:var(--a10);font:700 14px Roboto,Arial,sans-serif;letter-spacing:.02em}
+.mr svg{color:var(--c3);width:18px;height:18px}.mr span{background:rgba(255,255,255,.1);border-radius:4px;padding:3px 5px;line-height:15px;font:500 12px Roboto,Arial,sans-serif;color:var(--c1)}
+.all{display:block;margin:12px 8px 16px;width:calc(100% - 16px);height:44px;border-radius:6px;background:var(--a10);font:700 14px Roboto,Arial,sans-serif;letter-spacing:.02em}
 .empty{padding:28px 16px;text-align:center;color:var(--c3);font-size:13px;background:var(--s1)}
 /* cards (Compact off) */
 .cl{background:var(--s1);border-radius:8px;margin:4px 8px 8px;overflow:hidden}
@@ -125,6 +126,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .mc{position:relative;padding:10px 0 12px;border-top:1px solid var(--a10)}
 .mtop{display:flex;align-items:center;gap:8px;padding:0 12px 0 16px}.tt{flex:1;min-width:0}
 .mc .fav{color:var(--c2);display:grid;place-items:center;width:32px;height:32px;flex:none}.mc .fav svg{width:18px;height:18px}
+.bdg{display:flex;gap:4px;margin-bottom:8px}.bdg b,.bdg i{font:italic 700 10px/16px Roboto,Arial,sans-serif;padding:0 5px;border-radius:4px;border:1px solid var(--a20);color:var(--c1)}.bdg b{background:var(--brand);border-color:var(--brand);color:#000}
 .when{font:600 12px Roboto,Arial,sans-serif;color:var(--c2);margin-bottom:6px}.when .lv{color:var(--live)}
 .teams{display:flex;align-items:center;gap:6px;font:700 14px Roboto,Arial,sans-serif}.teams span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teams em{font-style:normal;color:var(--live)}
 .jy{flex:none}
@@ -165,7 +167,6 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
       <div class="chips mrow" id="markets"></div>
       <div id="list"></div>
       <button class="all" id="all"></button>
-      <p class="note">Prototype · sample data</p>
     </div>
     <nav class="nav">
       <button class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.9433 2.86812C13.2176 1.50571 10.7824 1.50571 9.05669 2.86812L3.55669 7.21023C2.41569 8.11102 1.75 9.4847 1.75 10.9384V17.5C1.75 20.1234 3.87665 22.25 6.5 22.25H8C8.9665 22.25 9.75 21.4665 9.75 20.5V17.5C9.75 16.8097 10.3096 16.25 11 16.25H13C13.6904 16.25 14.25 16.8097 14.25 17.5V20.5C14.25 21.4665 15.0335 22.25 16 22.25H17.5C20.1234 22.25 22.25 20.1234 22.25 17.5V10.9384C22.25 9.4847 21.5843 8.11102 20.4433 7.21023L14.9433 2.86812Z" fill="currentColor"/></svg>Home</button>
@@ -321,7 +322,7 @@ function renderCards(){
       const first=S.smart?(e.live||n++%2===0?sp().markets[0]:sp().markets.find(x=>x.kind==='tot')||sp().markets[0]):mkt();
       const ms=[first,...sp().markets.filter(x=>x!==first)];
       const sc=e.live&&e.sc?' <em>'+e.sc[0]+' : '+e.sc[1]+'</em> ':' - ';
-      return '<article class="mc" data-e="'+e.id+'"><div class="mtop"><div class="tt"><div class="when">'+(e.live?'<span class="lv">'+clock(e).replace(/<[^>]+>/g,'')+'</span>':'Today '+e.t)+'</div>'+
+      return '<article class="mc" data-e="'+e.id+'"><div class="mtop"><div class="tt"><div class="bdg"><b>BB</b><i>+2</i><i>VAR</i></div><div class="when">'+(e.live?'<span class="lv">'+clock(e).replace(/<[^>]+>/g,'')+'</span>':'Today '+e.t)+'</div>'+
         '<div class="teams">'+(foot?IC.j0:'')+'<span>'+e.h+sc+e.a+'</span>'+(foot?IC.j1:'')+'</div></div>'+
         '<button class="fav" aria-label="Add to favourites">'+IC.staro+'</button></div>'+
         '<div class="mks">'+ms.map(m=>{const os=oddsOf(e,m,l);const lab=m.kind==='tot'?[m.lab[0]+' '+l.line,m.lab[1]+' '+l.line]:m.lab;

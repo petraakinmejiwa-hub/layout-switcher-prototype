@@ -116,16 +116,10 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .odd s.b{bottom:calc(50% - 24px)}.odd s.t{top:calc(50% - 24px)}
 .odd.sel s{color:rgba(0,0,0,.6)}
 .odd{overflow:hidden}
-.odd.roll .v{animation:rin .4s cubic-bezier(.2,.8,.2,1)}
-.odd.rup:not(.sel) .v{animation:rin .4s cubic-bezier(.2,.8,.2,1),tup 1.4s ease-out}
-.odd.rdn:not(.sel) .v{animation:rin .4s cubic-bezier(.2,.8,.2,1),tdn 1.4s ease-out}
-.odd .old{position:absolute;pointer-events:none;animation:rout .4s cubic-bezier(.5,0,.8,.4) forwards}
-.odd.fadein>*{animation:fin .4s ease-out}
-@keyframes rin{from{transform:translateY(16px);opacity:0}}
-@keyframes rout{to{transform:translateY(-16px);opacity:0}}
-@keyframes tup{0%,45%{color:var(--up)}}
-@keyframes tdn{0%,45%{color:var(--dn)}}
-@keyframes fin{from{opacity:0;transform:scale(.8)}}
+.odd.swap>*{animation:swap .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+.odd.swap:not(.sel){animation:glow .9s ease-out both;animation-delay:var(--d,0ms)}
+@keyframes swap{from{opacity:0;transform:translateY(5px)}}
+@keyframes glow{from{background:rgba(255,255,255,.08)}}
 .mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 11px Roboto,Arial,sans-serif;color:var(--c2)}
 .mr svg{color:var(--c3)}
 .all{display:block;margin:12px 8px 0;width:calc(100% - 16px);height:44px;border-radius:6px;background:var(--a10);font:700 14px Roboto,Arial,sans-serif;letter-spacing:.02em}
@@ -362,15 +356,12 @@ function render(){
   if(n){if(b)b.textContent=n;else t.insertAdjacentHTML('beforeend','<span class="badge">'+n+'</span>')}else if(b)b.remove();
   placeMenu();stuck();
 }
-// odds roll: old value slides up and out, new value slides in, tinted green/red by direction
+// line change: changed odds fade up into place, row by row down the table (neutral, no colour)
 function rollOdds(before){
-  document.querySelectorAll('.tbl .row').forEach(r=>r.querySelectorAll('.od .odd').forEach((o,i)=>{
+  document.querySelectorAll('.tbl .row').forEach((r,ri)=>r.querySelectorAll('.od .odd').forEach((o,i)=>{
     const ov=before[r.dataset.e+'/'+i];const v=o.querySelector('.v');const nv=v?v.textContent:null;
     if(ov===undefined||ov===nv)return;
-    if(ov===null||nv===null){o.classList.add('fadein');return}
-    o.classList.add('roll',+nv>+ov?'rup':'rdn');
-    const old=document.createElement('span');old.className='old';old.textContent=ov;o.appendChild(old);
-    setTimeout(()=>old.remove(),450);
+    o.style.setProperty('--d',Math.min(ri*35,300)+'ms');o.classList.add('swap');
   }));
 }
 function placeMenu(){

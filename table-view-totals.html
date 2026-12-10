@@ -115,8 +115,17 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .odd s{position:absolute;font:400 11px Roboto,Arial,sans-serif;color:var(--c3)}
 .odd s.b{bottom:calc(50% - 24px)}.odd s.t{top:calc(50% - 24px)}
 .odd.sel s{color:rgba(0,0,0,.6)}
-.odd.flash{animation:fl .6s}
-@keyframes fl{from{background:rgba(255,219,1,.35)}}
+.odd{overflow:hidden}
+.odd.roll .v{animation:rin .4s cubic-bezier(.2,.8,.2,1)}
+.odd.rup:not(.sel) .v{animation:rin .4s cubic-bezier(.2,.8,.2,1),tup 1.4s ease-out}
+.odd.rdn:not(.sel) .v{animation:rin .4s cubic-bezier(.2,.8,.2,1),tdn 1.4s ease-out}
+.odd .old{position:absolute;pointer-events:none;animation:rout .4s cubic-bezier(.5,0,.8,.4) forwards}
+.odd.fadein>*{animation:fin .4s ease-out}
+@keyframes rin{from{transform:translateY(16px);opacity:0}}
+@keyframes rout{to{transform:translateY(-16px);opacity:0}}
+@keyframes tup{0%,45%{color:var(--up)}}
+@keyframes tdn{0%,45%{color:var(--dn)}}
+@keyframes fin{from{opacity:0;transform:scale(.8)}}
 .mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 11px Roboto,Arial,sans-serif;color:var(--c2)}
 .mr svg{color:var(--c3)}
 .all{display:block;margin:12px 8px 0;width:calc(100% - 16px);height:44px;border-radius:6px;background:var(--a10);font:700 14px Roboto,Arial,sans-serif;letter-spacing:.02em}
@@ -353,6 +362,17 @@ function render(){
   if(n){if(b)b.textContent=n;else t.insertAdjacentHTML('beforeend','<span class="badge">'+n+'</span>')}else if(b)b.remove();
   placeMenu();stuck();
 }
+// odds roll: old value slides up and out, new value slides in, tinted green/red by direction
+function rollOdds(before){
+  document.querySelectorAll('.tbl .row').forEach(r=>r.querySelectorAll('.od .odd').forEach((o,i)=>{
+    const ov=before[r.dataset.e+'/'+i];const v=o.querySelector('.v');const nv=v?v.textContent:null;
+    if(ov===undefined||ov===nv)return;
+    if(ov===null||nv===null){o.classList.add('fadein');return}
+    o.classList.add('roll',+nv>+ov?'rup':'rdn');
+    const old=document.createElement('span');old.className='old';old.textContent=ov;o.appendChild(old);
+    setTimeout(()=>old.remove(),450);
+  }));
+}
 function placeMenu(){
   const mn=$('menu');if(!mn)return;const p=mn.parentNode.querySelector('.pill');
   mn.style.left=Math.max(8,p.offsetLeft+p.offsetWidth/2-92)+'px';mn.style.top=(p.offsetTop+p.offsetHeight+6)+'px';
@@ -377,8 +397,9 @@ document.addEventListener('click',ev=>{
   if(t.id==='tog'){S.compact=!S.compact;t.setAttribute('aria-checked',S.compact);if(S.compact)S.smart=false;else S.smart=true;S.menu=null;render();return}
   if(t.dataset.line){S.menu=S.menu===t.dataset.line?null:t.dataset.line;render();return}
   if(t.dataset.set){
-    const [s,,x]=t.dataset.set.split(/[\/|]/);SPORTS.find(z=>z.id===s).leagues.forEach(l=>l.line=+x);S.menu=null;render();
-    document.querySelectorAll('.tbl .row .odd:not(.lock)').forEach(o=>o.classList.add('flash'));return}
+    const [s,,x]=t.dataset.set.split(/[\/|]/);
+    const before={};document.querySelectorAll('.tbl .row').forEach(r=>r.querySelectorAll('.od .odd').forEach((o,i)=>{const v=o.querySelector('.v');before[r.dataset.e+'/'+i]=v?v.textContent:null}));
+    SPORTS.find(z=>z.id===s).leagues.forEach(l=>l.line=+x);S.menu=null;render();rollOdds(before);return}
   if(t.dataset.k){S.sel.has(t.dataset.k)?S.sel.delete(t.dataset.k):S.sel.add(t.dataset.k);render();return}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.menu){S.menu=null;render()}});

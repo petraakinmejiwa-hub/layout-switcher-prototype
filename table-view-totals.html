@@ -243,6 +243,25 @@ const SPORTS=[
      {h:'Barcelona',a:'Valencia Basket',t:'19:00',lock:1,mu:170,more:96},
      {h:'Unicaja',a:'Baskonia',t:'21:00',mw:[1.70,2.15],mu:168,more:101}]}]}
 ];
+// extra upcoming leagues so the list is long enough to show the sticky tournament header
+const MORE={
+ fotbal:{mu:2.7,leagues:[['Germany • Bundesliga',[['Bayern München','Dortmund'],['Leverkusen','RB Leipzig'],['Stuttgart','Frankfurt']]],['Italy • Serie A',[['Inter','AC Milan'],['Napoli','Juventus'],['Roma','Lazio']]],['France • Ligue 1',[['PSG','Marseille'],['Monaco','Lille'],['Lyon','Nice']]],['Spain • Segunda División',[['Málaga','Racing'],['Zaragoza','Sporting'],['Oviedo','Elche']]]]},
+ pozemni:{mu:5.6,leagues:[['Germany • Bundesliga',[['Hamburger Polo','Uhlenhorst Mülheim'],['Berliner HC','Rot-Weiss Köln'],['Club an der Alster','Mannheimer HC']]],['England • Premier Division',[['Surbiton','Old Georgians'],['Hampstead','Wimbledon'],['Holcombe','Reading']]],['Spain • División de Honor',[['Club de Campo','Atlètic Terrassa'],['Real Club Polo','Júnior FC'],['Egara','Sanse Complutense']]],['India • Hockey India League',[['Delhi SG Pipers','Soorma Hockey'],['Tamil Nadu Dragons','Kalinga Lancers'],['UP Rudras','Hyderabad Toofans']]]]},
+ hokej:{mu:5.5,leagues:[['Finland • Liiga',[['Tappara','HIFK'],['Kärpät','TPS'],['Ilves','Lukko']]],['Switzerland • National League',[['ZSC Lions','HC Davos'],['SC Bern','Lausanne HC'],['EV Zug','Genève-Servette']]],['Germany • DEL',[['Eisbären Berlin','Adler Mannheim'],['EHC München','Kölner Haie'],['Straubing Tigers','Grizzlys Wolfsburg']]],['KHL',[['SKA St. Petersburg','CSKA Moscow'],['Ak Bars Kazan','Metallurg Mg'],['Avangard Omsk','Dynamo Moscow']]]]},
+ tenis:{mu:22,leagues:[['ATP • Metz',[['Ugo Humbert','Arthur Fils'],['Gaël Monfils','Alexander Bublik'],['Hubert Hurkacz','Tallon Griekspoor']]],['WTA • Hong Kong',[['Leylah Fernandez','Victoria Mboko'],['Diana Shnaider','Ons Jabeur'],['Emma Raducanu','Marta Kostyuk']]],['Challenger • Helsinki',[['Otto Virtanen','Eero Vasa'],['Jakub Menšík','Dalibor Svrčina'],['Daniel Altmaier','Luca Nardi']]],['ITF • Shrewsbury',[['Katie Boulter','Harriet Dart'],['Sonay Kartal','Jodie Burrage'],['Francesca Jones','Heather Watson']]]]},
+ basket:{mu:224,leagues:[['Germany • BBL',[['Bayern Munich','ALBA Berlin'],['Ratiopharm Ulm','Bonn'],['Würzburg','Chemnitz']]],['Italy • Lega Basket',[['Virtus Bologna','Olimpia Milano'],['Brescia','Trento'],['Venezia','Tortona']]],['France • LNB Pro A',[['Monaco','ASVEL'],['Paris Basketball','Strasbourg'],['Cholet','Le Mans']]],['NCAA',[['Duke','North Carolina'],['Kansas','Kentucky'],['UConn','Gonzaga']]]]}
+};
+{let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const times=['15:00','16:30','17:45','18:00','19:00','19:30','20:00','20:45','21:00','21:30'];
+ SPORTS.forEach(sp=>{const X=MORE[sp.id];const three=sp.markets[0].kind==='3';
+  X.leagues.forEach(([n,games])=>sp.leagues.push({n,line:0,ev:games.map(([h,a],i)=>{
+    const p=.25+rnd()*.5;const mw=three?[+(1/(p*.72)).toFixed(2),+(3.1+rnd()*1.2).toFixed(2),+(1/((1-p)*.72)).toFixed(2)]:[+(1/(p*1.06)).toFixed(2),+(1/((1-p)*1.06)).toFixed(2)];
+    const e={h,a,t:times[Math.floor(rnd()*times.length)],mw,mu:+(X.mu*(.82+rnd()*.36)).toFixed(1),more:Math.floor(20+rnd()*180)};
+    if(sp.id==='fotbal')e.btts=[+(1.6+rnd()*.5).toFixed(2),+(1.7+rnd()*.5).toFixed(2)];
+    const r=rnd();if(r<.12)e.ch={i:0,t:'u'};else if(r<.24)e.ch={i:mw.length-1,t:'d'};else if(r<.3)e.lock=1;
+    return e;})}));
+ });
+}
 SPORTS.forEach(sp=>{const t=sp.markets.find(m=>m.kind==='tot');sp.leagues.forEach((l,li)=>{l.def=l.line=t.def;l.ev.forEach((e,ei)=>e.id=sp.id+li+ei)})});
 
 const S={sport:'hokej',mk:'tot',compact:true,live:true,smart:false,menu:null,sel:new Set()};
@@ -354,7 +373,7 @@ function stuck(){
   const top=sc.getBoundingClientRect().top;
   document.querySelectorAll('.lh').forEach(h=>{
     const sec=h.parentNode.getBoundingClientRect();
-    const is=sec.top<=top+0.5&&sec.bottom>top+h.getBoundingClientRect().height;
+    const is=sec.top<=top+0.5&&sec.bottom>top+1;
     h.classList.toggle('stuck',is);
   });
 }

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout switcher – table view prototype</title>
+<meta name="claude:search" content="Clickable mobile prototype of a sportsbook event list in a dark yellow theme. Switch sports and markets, toggle Compact between table and card view, change the Over/Under line per league and scroll to see the tournament header stick to the top. Resembles a betting app's upcoming events screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped Fortuna Dark app screen, presented on a quiet studio table
+   IDEA: the phone is the deliverable; a slim guide beside it lists what to try
+   PICTURE: the live phone prototype itself, full height
+   COLOUR and TYPE: NDS Fortuna Dark tokens (brand #ffdb01 on #0e0e11), Roboto + Inter
+   LAYOUT: guide left, phone right on desktop; phone fills the screen below 600px */
+:root{
+  --brand:#ffdb01;--onbrand:#000;--nav:#0e0e11;--s2:#18181e;--s1:#22222a;--action:#363644;
+  --a10:rgba(255,255,255,.1);--a20:rgba(255,255,255,.2);--c1:#fff;--c2:#dfdfe6;--c3:#b0b0c0;
+  --live:#17cf2f;--up:#2ec43f;--dn:#e5412b;
+  --stage:#ececf0;--ink:#16161c;--muted:#5d5d6b;
+}
+:root[data-theme=dark]{--stage:#2a2a31;--ink:#f2f2f5;--muted:#a6a6b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--stage:#2a2a31;--ink:#f2f2f5;--muted:#a6a6b4}}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--stage);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.stage{min-height:100vh;display:flex;justify-content:center;align-items:center;gap:48px;padding:24px}
+.guide{width:300px;flex:none}
+.guide h1{font-size:26px;line-height:1.1;margin-bottom:8px;text-wrap:balance}
+.guide p{color:var(--muted);font-size:14px;margin-bottom:16px}
+.guide h2{font-size:12px;color:var(--muted);font-weight:600;margin:18px 0 8px}
+.jump{display:grid;gap:6px}
+.jump button{text-align:left;padding:10px 12px;border-radius:10px;background:rgba(127,127,140,.12);font-size:14px;font-weight:600;min-height:44px}
+.jump button.on{background:#16161c;color:#ffdb01}
+:root[data-theme=dark] .jump button.on{background:#ffdb01;color:#000}
+.guide ol{padding-left:18px;font-size:14px;color:var(--muted)}
+.guide li{margin-bottom:6px}
+.guide small{display:block;margin-top:14px;color:var(--muted);font-size:12px}
+.phone{width:375px;height:min(812px,calc(100vh - 48px));min-height:600px;background:var(--nav);border-radius:44px;
+  box-shadow:0 0 0 10px #111,0 0 0 11px #3a3a44,0 30px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;
+  position:relative;color:var(--c1);font-family:Roboto,system-ui,sans-serif;flex:none}
+.status{height:44px;background:var(--brand);color:#000;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0;font:600 14px Inter,Arial,sans-serif;flex:none}
+.top{height:52px;background:var(--brand);display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 22px;flex:none}
+.logo{font:800 20px Inter,Arial,sans-serif;letter-spacing:.28em;color:#000}
+.top .ic{display:flex;gap:14px;align-items:center;color:#000}
+.bal{font:700 10px Roboto,Arial,sans-serif;text-align:center;line-height:1}
+#sc{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--nav);scrollbar-width:none;position:relative}
+#sc::-webkit-scrollbar{display:none}
+.promos{display:flex;gap:8px;padding:12px 8px 0;overflow-x:auto;scrollbar-width:none}
+.promo{flex:none;width:180px;border-radius:8px;overflow:hidden;background:var(--s1)}
+.promo .art{height:76px;background:linear-gradient(135deg,#1d6b62,#0f2b2a 55%,#111);position:relative;padding:10px;font:italic 700 11px/1.2 Roboto;text-transform:uppercase}
+.promo .art::after{content:"";position:absolute;right:-10px;bottom:-14px;width:70px;height:70px;background:var(--brand);transform:rotate(30deg);border-radius:6px;opacity:.95}
+.promo .cap{font:700 12px Roboto,Arial,sans-serif;padding:6px 8px}
+.bb{margin:12px 8px 0;border-radius:8px;border:1px solid var(--a10);background:linear-gradient(160deg,#3a3526,#1b1b20 60%);padding:12px}
+.bb .tag{font:italic 700 10px Roboto,Arial,sans-serif;background:#ffdb01;color:#000;border-radius:4px;padding:2px 6px;margin-right:6px}
+.bb .m{font:600 12px Roboto,Arial,sans-serif;margin:8px 0;color:var(--c2)}
+.bb ul{list-style:none;padding:0 0 0 12px;border-left:1px dashed var(--a20);font-size:12px;color:var(--c2);display:grid;gap:3px}
+.bb .go{margin-top:10px;width:100%;height:44px;border-radius:6px;background:var(--a10);font:700 16px Roboto,Arial,sans-serif}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:16px 8px 6px;font:600 14px Roboto,Arial,sans-serif}
+.tog{display:flex;align-items:center;gap:8px;font:400 14px Roboto,Arial,sans-serif;min-height:44px}
+.sw{width:34px;height:14px;border-radius:7px;background:var(--a20);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:-3px;left:-3px;width:20px;height:20px;border-radius:50%;background:#8a8a98;transition:transform .2s,background .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tog[aria-checked=true] .sw{background:var(--brand)}
+.tog[aria-checked=true] .sw::after{transform:translateX(20px);background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 8px;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--action);font:500 13px Inter,Arial,sans-serif;display:flex;align-items:center;gap:6px;border:1.5px solid transparent;white-space:nowrap}
+.chip.sp.on{border-color:var(--brand);font-weight:600}
+.chip.mk{background:transparent;border-color:transparent}
+.chip.mk.on{border-color:var(--c2);font-weight:600}
+.chip.live{border-color:var(--a20)}
+.chip.live i{width:7px;height:7px;border-radius:50%;background:var(--c3)}
+.chip.live.on{border-color:var(--live)}
+.chip.live.on i{background:var(--live)}
+.vdiv{width:1px;height:20px;background:var(--a20);flex:none}
+.mrow{padding-bottom:8px}
+/* table */
+.tbl{background:var(--s1)}
+.lh{position:sticky;top:0;z-index:5;height:36px;background:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto var(--ow) 44px;align-items:center;font:600 12px Roboto,Arial,sans-serif;color:var(--c1)}
+.lh.open{z-index:20}
+.lh .ln{padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+.lh .lbl{display:flex;visibility:hidden}
+.lh.first .lbl,.lh.stuck .lbl{visibility:visible}
+.lh .pill{visibility:hidden}.lh.first .pill,.lh.stuck .pill{visibility:visible}
+.lh.stuck{box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.lbl span{flex:1;text-align:center;font:500 12px Roboto,Arial,sans-serif;color:var(--c2)}
+.pin{display:grid;place-items:center;color:var(--c3)}
+.pill{height:24px;padding:0 6px 0 10px;border-radius:12px;border:1px solid var(--a20);display:flex;align-items:center;gap:2px;font:600 12px Roboto,Arial,sans-serif;margin-right:6px}
+.pill.open{border-color:var(--c1)}
+.pill svg{transition:transform .15s}.pill.open svg{transform:rotate(180deg)}
+.menu{position:absolute;width:184px;background:var(--s2);border:1px solid var(--a20);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:6px 0;z-index:30}
+.menu .cap{font:400 11px Inter,Arial,sans-serif;color:var(--c3);padding:4px 14px 6px}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;height:37px;padding:0 14px;font:400 14px Inter,Arial,sans-serif;color:var(--c2)}
+.menu button.on{background:var(--s1);font-weight:700;color:var(--c1)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) var(--ow) 44px;height:69px;position:relative;background:var(--s1)}
+.row::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:var(--a10)}
+.tc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px Roboto,Arial,sans-serif;white-space:nowrap}
+.tc .clk{color:var(--live)}
+.tc svg{color:var(--c3)}
+.nm{display:flex;flex-direction:column;justify-content:center;gap:4px;padding-right:8px}
+.nm div{display:flex;gap:6px;justify-content:space-between;font:600 13px Roboto,Arial,sans-serif}
+.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm em{font-style:normal;display:flex;gap:6px;flex:none}
+.nm em b{font-weight:600;min-width:10px;text-align:right}
+.nm em b.pt{color:var(--live)}
+.od{display:flex}
+.odd{flex:1;position:relative;display:grid;place-items:center;font:500 14px Roboto,Arial,sans-serif;color:var(--c1);transition:background .15s}
+.odd:hover{background:var(--a10)}
+.odd.sel{background:var(--brand);color:var(--onbrand)}
+.odd.lock{cursor:default;color:var(--c3)}.odd.lock:hover{background:none}
+.odd .tri{position:absolute;left:50%;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;transform:translateX(-50%)}
+.tri.u{top:calc(50% - 21px);border-bottom:8px solid var(--up)}
+.tri.d{bottom:calc(50% - 21px);border-top:8px solid var(--dn)}
+.tri.o.u{border-bottom-width:8px}
+.tri.o::after{content:"";position:absolute;left:-3px;border-left:3px solid transparent;border-right:3px solid transparent}
+.tri.o.u::after{top:3px;border-bottom:4px solid var(--s1)}
+.tri.o.d::after{bottom:3px;border-top:4px solid var(--s1)}
+.odd.sel .tri.u{border-bottom-color:#000}.odd.sel .tri.d{border-top-color:#000}
+.odd.sel .tri.o.u::after{border-bottom-color:var(--brand)}.odd.sel .tri.o.d::after{border-top-color:var(--brand)}
+.odd .v.pos{color:var(--up)}.odd .v.neg{color:var(--dn)}.odd.sel .v{color:#000}
+.odd s{position:absolute;font:400 11px Roboto,Arial,sans-serif;color:var(--c3)}
+.odd s.b{bottom:calc(50% - 24px)}.odd s.t{top:calc(50% - 24px)}
+.odd.sel s{color:rgba(0,0,0,.6)}
+.odd.flash{animation:fl .6s}
+@keyframes fl{from{background:rgba(255,219,1,.35)}}
+.mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 11px Roboto,Arial,sans-serif;color:var(--c2)}
+.mr svg{color:var(--c3)}
+.all{display:block;margin:12px 8px 0;width:calc(100% - 16px);height:44px;border-radius:6px;background:var(--a10);font:700 14px Roboto,Arial,sans-serif;letter-spacing:.02em}
+.empty{padding:28px 16px;text-align:center;color:var(--c3);font-size:13px;background:var(--s1)}
+/* cards */
+.cards{display:grid;gap:8px;padding:0 8px}
+.card{background:var(--s1);border-radius:8px;padding:10px 12px 12px}
+.card .hd{display:flex;justify-content:space-between;font:400 11px Roboto,Arial,sans-serif;color:var(--c3);margin-bottom:8px}
+.card .hd b{color:var(--live);font-weight:600}
+.card .tm{display:flex;justify-content:space-between;font:600 14px Roboto,Arial,sans-serif;margin-bottom:2px}
+.card .mk{font:500 11px Roboto,Arial,sans-serif;color:var(--c3);margin:8px 0 6px}
+.card .btns{display:flex;gap:6px}
+.card .btns .odd{height:44px;border-radius:6px;background:var(--a10);display:flex;justify-content:space-between;padding:0 10px}
+.card .btns .odd .k{font:400 12px Roboto,Arial,sans-serif;color:var(--c3)}
+.card .btns .odd.sel{background:var(--brand)}.card .btns .odd.sel .k{color:#000}
+.card .btns .tri{display:none}
+.nav{height:56px;background:var(--nav);border-top:1px solid var(--a10);display:flex;flex:none;padding-bottom:4px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 10px Roboto,Arial,sans-serif;color:var(--c2);position:relative}
+.nav button.on{color:var(--brand)}
+.nav .badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:16px;height:16px;border-radius:8px;background:var(--brand);color:#000;font:700 10px Roboto,Arial,sans-serif;display:grid;place-items:center;padding:0 4px}
+.note{font:400 11px Roboto,Arial,sans-serif;color:var(--c3);text-align:center;padding:14px 16px 24px}
+@media (max-width:760px){.guide{display:none}.stage{padding:0}.phone{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="guide">
+    <h1>Layout switcher prototype</h1>
+    <p>Fortuna Dark, table view (Compact on). Sample events and odds.</p>
+    <h2>Jump to a screen</h2>
+    <div class="jump" id="jump"></div>
+    <h2>Try this</h2>
+    <ol>
+      <li>Scroll the table. The tournament header sticks under the top bar and is replaced by the next tournament as you reach it.</li>
+      <li>On a totals market, tap the line (5.5 ▾) in the top tournament header to change the Over/Under line for the whole table.</li>
+      <li>Tap Live to hide or show live games.</li>
+      <li>Tap a market chip to change every row at once.</li>
+      <li>Tap odds to add them to the betslip (Tickets).</li>
+      <li>Turn Compact off for card view with Smart Odds.</li>
+    </ol>
+    <small>Live clocks and odds move faster than real time so the behaviour is visible.</small>
+  </aside>
+
+  <div class="phone" id="phone">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="top">
+      <span class="logo">FORTUNA</span>
+      <span class="ic">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <span class="bal"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg><br>664 Kč</span>
+      </span>
+    </div>
+    <div id="sc">
+      <div class="promos">
+        <div class="promo"><div class="art">Title that fill in<br>all of this space</div><div class="cap">+25% do wygranych</div></div>
+        <div class="promo"><div class="art">Title that fill in<br>all of this space</div><div class="cap">+25% do wygranych</div></div>
+      </div>
+      <div class="bb">
+        <div><span class="tag">453 BETS</span><span style="font:400 11px Roboto,Arial,sans-serif;color:var(--c3)">STARTS IN 5H</span></div>
+        <div class="m">FC BARCELONA – REAL MADRID ›</div>
+        <ul><li>Hugo Ekitike will score a goal</li><li>Mohamed Salah will have 1+ assists</li><li>Over 5.5 Liverpool corners</li></ul>
+        <button class="go">1.30</button>
+      </div>
+      <div class="sh"><span>Upcoming Events</span>
+        <button class="tog" id="tog" role="switch" aria-checked="true">Compact <span class="sw"></span></button>
+      </div>
+      <div class="chips" id="sports"></div>
+      <div class="chips mrow" id="markets"></div>
+      <div id="list"></div>
+      <button class="all" id="all"></button>
+      <p class="note">Prototype · sample data</p>
+    </div>
+    <nav class="nav">
+      <button class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg>Home</button>
+      <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4"/></svg>Live</button>
+      <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16l3-8 3 8M8 13h4M14 8h4l-4 8h4"/></svg>Sport</button>
+      <button id="tickets"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Tickets</button>
+      <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Casino</button>
+      <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
+    </nav>
+  </div>
+</div>
+
+<script>
+{
+const IC={
+  tv:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>',
+  star:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 7 7 .6-5.3 4.7L18.2 22 12 18l-6.2 4 1.5-7.7L2 9.6 9 9z"/></svg>',
+  pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>',
+  lock:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffdb01" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg>',
+  ball:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/></svg>',
+  stick:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3 8 17a3 3 0 0 1-5-2"/><circle cx="18" cy="18" r="3"/></svg>',
+  puck:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M3 10v4c0 2.2 4 4 9 4s9-1.8 9-4v-4"/></svg>',
+  tennis:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5 6c4 3 4 9 0 12M19 6c-4 3-4 9 0 12"/></svg>',
+  bask:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>'
+};
+const MW3={id:'mw',name:'Match Winner',kind:'3',lab:['1','X','2']};
+const MW2={id:'mw',name:'Match Winner',kind:'2',lab:['1','2']};
+const tot=(name,def,step,n,s,av)=>({id:'tot',name,kind:'tot',def,step,n,s,av,lab:['Over','Under']});
+// e: [home, away, live|null, scores, start, mw odds, change, selected idx, mu, more, locked, btts]
+const SPORTS=[
+ {id:'fotbal',name:'Fotbal',ic:'ball',all:'ALL FOOTBALL EVENTS',per:'',markets:[MW3,tot('Total Goals',2.5,1,3,.9,1.6),{id:'btts',name:'Both Teams to Score',kind:'yn',lab:['Yes','No']}],
+  leagues:[
+   {n:'England • Premier League',line:2.5,ev:[
+     {h:'Arsenal',a:'Chelsea',live:['2H',67],sc:[1,0],mw:[1.30,4.80,9.50],ch:{i:0,t:'u'},mu:2.3,more:212,stream:1,btts:[2.40,1.52]},
+     {h:'Liverpool',a:'Manchester City',live:['1H',28],sc:[0,0],mw:[2.60,3.40,2.70],sel:1,mu:2.9,more:198,stream:1,btts:[1.62,2.20]}]},
+   {n:'Spain • LaLiga',line:2.5,ev:[
+     {h:'Real Madrid',a:'Sevilla',t:'21:00',mw:[1.45,4.60,6.80],ch:{i:2,t:'d'},mu:3.0,more:176,btts:[1.95,1.80]},
+     {h:'Barcelona',a:'Villarreal',t:'18:30',mw:[1.55,4.30,5.40],mu:3.3,more:181,btts:[1.66,2.10]}]},
+   {n:'Czechia • Chance Liga',line:2.5,ev:[
+     {h:'Sparta Praha',a:'Slavia Praha',t:'17:00',mw:[2.55,3.30,2.75],ch:{i:0,t:'sd',p:2.70},mu:2.4,more:140,btts:[1.80,1.95]},
+     {h:'Viktoria Plzeň',a:'Baník Ostrava',t:'15:00',lock:1,mu:2.6,more:96}]}]},
+ {id:'pozemni',name:'Pozemní hokej',ic:'stick',all:'ALL FIELD HOCKEY EVENTS',markets:[MW3,tot('Total Goals',5.5,1,3,1.5,2.2)],
+  leagues:[
+   {n:'Europe • Euro Hockey League',line:5.5,ev:[
+     {h:'Amsterdam',a:'Bloemendaal',live:['Q2',24],sc:[1,2],mw:[3.10,3.80,1.95],ch:{i:2,t:'u'},mu:5.8,more:28,stream:1},
+     {h:'Kampong',a:'Pinoké',live:['Q4',53],sc:[2,0],mw:[1.08,9.50,26.0],sel:0,mu:4.3,more:14,stream:1}]},
+   {n:'Netherlands • Hoofdklasse',line:5.5,ev:[
+     {h:'Oranje-Rood',a:'Den Bosch',t:'15:00',mw:[2.20,4.00,2.45],mu:5.6,more:22},
+     {h:'Rot-Weiss Köln',a:'Mannheimer HC',t:'16:30',mw:[1.85,4.20,3.05],ch:{i:0,t:'d'},mu:5.9,more:19}]},
+   {n:'Belgium • Belgian Hockey League',line:5.5,ev:[
+     {h:'Royal Léopold',a:'KHC Dragons',t:'14:00',lock:1,mu:5.5,more:17},
+     {h:'Waterloo Ducks',a:'Gantoise',t:'16:00',mw:[2.05,4.10,2.70],mu:6.0,more:18}]}]},
+ {id:'hokej',name:'Hokej',ic:'puck',all:'ALL ICE HOCKEY EVENTS',markets:[MW3,tot('Total Goals',5.5,1,3,1.2,2.2)],
+  leagues:[
+   {n:'USA • NHL',line:5.5,ev:[
+     {h:'Toronto',a:'Boston',live:['P2',12],sc:[2,1],mw:[1.65,3.90,4.60],ch:{i:0,t:'u'},tch:{i:0,t:'u'},mu:5.95,more:64,stream:1},
+     {h:'Edmonton',a:'Vegas',live:['P1',4],sc:[0,0],mw:[3.40,1.55,3.60],sel:1,tsel:0,mu:5.85,more:31,stream:1}]},
+   {n:'Sweden • SHL',line:4.5,ev:[
+     {h:'Färjestad BK',a:'Frölunda HC',t:'18:00',mw:[2.40,4.10,2.55],ch:{i:2,t:'d'},tch:{i:1,t:'d'},mu:4.8,more:41},
+     {h:'Skellefteå AIK',a:'Luleå HF',t:'19:00',lock:1,mu:5,more:39}]},
+   {n:'Czechia • Extraliga',line:5.5,ev:[
+     {h:'HC Sparta Praha',a:'HC Kometa Brno',t:'17:00',mw:[1.95,4.30,3.20],mu:5.5,more:52},
+     {h:'HC Oceláři Třinec',a:'HC Dynamo Pardubice',t:'20:00',mw:[2.75,4.05,2.20],ch:{i:0,t:'su',p:2.60},tch:{i:0,t:'su',p:1.92},mu:5.7,more:47}]}]},
+ {id:'tenis',name:'Tenis',ic:'tennis',all:'ALL TENNIS EVENTS',markets:[MW2,tot('Total Games',22.5,1,2,2.5,3)],
+  leagues:[
+   {n:'ATP • Paris Masters',line:22.5,ev:[
+     {h:'Jannik Sinner',a:'Alexander Zverev',live:['S2',0],ten:[[1,3,'40'],[0,2,'15']],mw:[1.25,3.90],ch:{i:0,t:'u'},mu:21.5,more:88,stream:1},
+     {h:'Carlos Alcaraz',a:'Ben Shelton',t:'19:00',mw:[1.35,3.20],mu:23,more:92}]},
+   {n:'ATP Doubles • Paris',line:22.5,ev:[
+     {h:'Doumbia/Reboul',a:'Molteni/Gonzalez',live:['S1',0],ten:[[0,4,'30'],[0,3,'40']],mw:[1.85,1.95],ch:{i:1,t:'d'},mu:21,more:24,stream:1},
+     {h:'Granollers/Zeballos',a:'Krawietz/Pütz',t:'20:30',mw:[1.70,2.10],sel:1,mu:22,more:26}]},
+   {n:'WTA • Finals',line:21.5,ev:[
+     {h:'Aryna Sabalenka',a:'Coco Gauff',t:'18:00',mw:[1.55,2.45],ch:{i:0,t:'su',p:1.48},mu:21.5,more:74},
+     {h:'Iga Świątek',a:'Elena Rybakina',t:'21:00',lock:1,mu:22,more:70}]}]},
+ {id:'basket',name:'Basketbal',ic:'bask',all:'ALL BASKETBALL EVENTS',markets:[MW2,tot('Total Points',224.5,2,2,9,7)],
+  leagues:[
+   {n:'USA • NBA',line:224.5,ev:[
+     {h:'LA Lakers',a:'Boston Celtics',live:['Q2',7],sc:[54,49],mw:[1.62,2.35],ch:{i:0,t:'u'},mu:226,more:212,stream:1,cd:1},
+     {h:'Denver Nuggets',a:'Phoenix Suns',live:['Q4',1],sc:[101,99],mw:[1.40,2.95],sel:0,mu:219,more:176,stream:1,cd:1}]},
+   {n:'Europe • EuroLeague',line:162.5,ev:[
+     {h:'Real Madrid',a:'Olympiacos',t:'20:30',mw:[1.55,2.45],mu:163,more:145},
+     {h:'Fenerbahçe',a:'Panathinaikos',t:'18:45',mw:[1.80,2.02],ch:{i:1,t:'d'},mu:160,more:138}]},
+   {n:'Spain • Liga ACB',line:168.5,ev:[
+     {h:'Barcelona',a:'Valencia Basket',t:'19:00',lock:1,mu:170,more:96},
+     {h:'Unicaja',a:'Baskonia',t:'21:00',mw:[1.70,2.15],mu:168,more:101}]}]}
+];
+SPORTS.forEach(sp=>{const t=sp.markets.find(m=>m.kind==='tot');sp.leagues.forEach((l,li)=>{l.def=l.line=t.def;l.ev.forEach((e,ei)=>e.id=sp.id+li+ei)})});
+
+const S={sport:'hokej',mk:'tot',compact:true,live:true,smart:false,menu:null,sel:new Set()};
+SPORTS.forEach(sp=>sp.leagues.forEach(l=>l.ev.forEach(e=>{if(e.sel!=null)S.sel.add(e.id+'|mw|'+e.sel);if(e.tsel!=null)S.sel.add(e.id+'|tot'+l.line+'|'+e.tsel)})));
+
+const $=id=>document.getElementById(id);
+const sc=$('sc');
+const sp=()=>SPORTS.find(s=>s.id===S.sport);
+const mkt=()=>sp().markets.find(m=>m.id===S.mk)||sp().markets[0];
+const f2=v=>v>=10?v.toFixed(1):v.toFixed(2);
+function totOdds(e,line,s){const p=1/(1+Math.exp((line-e.mu)/(s*1.7)));const c=v=>Math.min(30,Math.max(1.02,v));return[c(1/(p*1.06)),c(1/((1-p)*1.06))]}
+function linesFor(l,m){const a=[];for(let k=-1;k<=2;k++)a.push(+(l.def+k*m.step).toFixed(1));return a}
+function clock(e){const [p,m]=e.live;if(e.ten)return p;return p+' <span class="clk">'+String(m).padStart(e.cd?2:1,'0')+'’</span>'}
+
+// odds for one event in one market -> [{v,ch,prev,lock}]
+function oddsOf(e,m,l){
+  if(m.kind==='tot'){
+    const ok=!e.lock&&Math.abs(l.line-e.mu)<=m.av;
+    if(!ok)return m.lab.map(()=>({lock:1}));
+    const o=totOdds(e,l.line,m.s);const atDef=l.line===l.def;
+    return o.map((v,i)=>{const c=atDef&&e.tch&&e.tch.i===i?e.tch:null;return{v,t:c&&c.t,p:c&&(c.t==='su'?v-.13:v+.13)}});
+  }
+  if(m.kind==='yn'){if(e.lock||!e.btts)return m.lab.map(()=>({lock:1}));return e.btts.map(v=>({v}))}
+  if(e.lock)return m.lab.map(()=>({lock:1}));
+  return e.mw.map((v,i)=>{const c=e.ch&&e.ch.i===i?e.ch:null;return{v,t:c&&c.t,p:c&&c.p}});
+}
+const keyOf=(e,m,l,i)=>e.id+'|'+(m.kind==='tot'?'tot'+l.line:m.id)+'|'+i;
+function oddHTML(o,k){
+  if(o.lock)return '<button class="odd lock" disabled aria-label="Locked">'+IC.lock+'</button>';
+  const on=S.sel.has(k);let inner='<span class="v">'+f2(o.v)+'</span>';
+  if(o.t==='u')inner='<i class="tri u"></i>'+inner;
+  if(o.t==='d')inner+='<i class="tri d"></i>';
+  if(o.t==='su')inner='<i class="tri u o"></i><span class="v pos">'+f2(o.v)+'</span><s class="b">'+f2(o.p)+'</s>';
+  if(o.t==='sd')inner='<s class="t">'+f2(o.p)+'</s><span class="v neg">'+f2(o.v)+'</span><i class="tri d o"></i>';
+  return '<button class="odd'+(on?' sel':'')+'" data-k="'+k+'" aria-pressed="'+on+'">'+inner+'</button>';
+}
+function score(e){
+  if(e.ten)return e.ten.map(r=>'<em>'+r.map((x,i)=>'<b'+(i===2?' class="pt"':'')+'>'+x+'</b>').join('')+'</em>');
+  if(e.live)return e.sc.map(x=>'<em><b>'+x+'</b></em>');return['',''];
+}
+function rowHTML(e,m,l){
+  const s=score(e);
+  return '<div class="row" data-e="'+e.id+'"><div class="tc">'+(e.stream?IC.tv:'<span></span>')+'<span>'+(e.live?clock(e):e.t)+'</span></div>'+
+   '<div class="nm"><div><span>'+e.h+'</span>'+s[0]+'</div><div><span>'+e.a+'</span>'+s[1]+'</div></div>'+
+   '<div class="od">'+oddsOf(e,m,l).map((o,i)=>oddHTML(o,keyOf(e,m,l,i))).join('')+'</div>'+
+   '<div class="mr">'+IC.star+'+'+e.more+'</div></div>';
+}
+function visible(l){return l.ev.filter(e=>S.live||!e.live)}
+
+function renderChips(){
+  $('sports').innerHTML=SPORTS.map(s=>'<button class="chip sp'+(s.id===S.sport?' on':'')+'" data-sp="'+s.id+'">'+IC[s.ic]+s.name+'</button>').join('');
+  const ms=sp().markets.map(m=>'<button class="chip mk'+(!S.smart&&m.id===mkt().id?' on':'')+'" data-mk="'+m.id+'">'+m.name+'</button>').join('');
+  $('markets').innerHTML='<button class="chip live'+(S.live?' on':'')+'" id="live" aria-pressed="'+S.live+'"><i></i>Live</button><span class="vdiv"></span>'+
+    (S.compact?'':'<button class="chip mk'+(S.smart?' on':'')+'" data-mk="smart">Smart Odds</button>')+ms;
+  $('all').textContent=sp().all;
+  document.querySelectorAll('#jump button').forEach(b=>b.classList.toggle('on',b.dataset.j===S.sport+'/'+(S.smart?'smart':S.mk)&&S.compact));
+}
+function renderTable(){
+  const m=mkt();const w=m.kind==='3'?156:140;
+  const ls=sp().leagues.filter(l=>visible(l).length);
+  if(!ls.length)return '<div class="empty">No events. Turn Live back on to see live games.</div>';
+  return '<div class="tbl" style="--ow:'+w+'px">'+ls.map((l,i)=>{
+    const lk=sp().id+'/'+sp().leagues.indexOf(l);const open=S.menu===lk;
+    const pill=m.kind==='tot'?'<button class="pill'+(open?' open':'')+'" data-line="'+lk+'" aria-expanded="'+open+'" aria-label="Line '+l.line+' for all events, change">'+l.line+IC.chev+'</button>':'<span></span>';
+    let menu='';
+    if(open)menu='<div class="menu" id="menu" role="menu"><div class="cap">'+m.name+' · all events</div>'+linesFor(l,m).map(x=>'<button role="menuitemradio" aria-checked="'+(x===l.line)+'" class="'+(x===l.line?'on':'')+'" data-set="'+lk+'|'+x+'">Over/Under '+x+(x===l.line?IC.check:'')+'</button>').join('')+'</div>';
+    return '<section><div class="lh'+(i===0?' first':'')+(open?' open':'')+'" data-lk="'+lk+'"><span class="ln">'+l.n+'</span>'+pill+
+      '<span class="lbl">'+m.lab.map(x=>'<span>'+x+'</span>').join('')+'</span><span class="pin">'+IC.pin+'</span>'+menu+'</div>'+
+      visible(l).map(e=>rowHTML(e,m,l)).join('')+'</section>';
+  }).join('')+'</div>';
+}
+function renderCards(){
+  const ls=sp().leagues.filter(l=>visible(l).length);
+  if(!ls.length)return '<div class="empty">No events. Turn Live back on to see live games.</div>';
+  let n=0;
+  return '<div class="cards">'+ls.map(l=>visible(l).map(e=>{
+    const m=S.smart?(e.live||n++%2===0?sp().markets[0]:sp().markets.find(x=>x.kind==='tot')||sp().markets[0]):mkt();
+    const s=score(e).map(x=>x.replace(/<[^>]+>/g,' ').trim().replace(/\s+/g,' '));
+    const os=oddsOf(e,m,l);
+    const lab=m.kind==='tot'?[m.lab[0]+' '+l.line,m.lab[1]+' '+l.line]:m.lab;
+    return '<article class="card"><div class="hd"><span>'+l.n+'</span>'+(e.live?'<b>'+clock(e).replace(/<[^>]+>/g,'')+'</b>':'<span>'+e.t+'</span>')+'</div>'+
+      '<div class="tm"><span>'+e.h+'</span><span>'+s[0]+'</span></div><div class="tm"><span>'+e.a+'</span><span>'+s[1]+'</span></div>'+
+      '<div class="mk">'+m.name+(m.kind==='tot'?' '+l.line:'')+(S.smart?' · Smart Odds':'')+'</div>'+
+      '<div class="btns">'+os.map((o,i)=>{const h=oddHTML(o,keyOf(e,m,l,i));return o.lock?h:h.replace('<span class="v','<span class="k">'+lab[i]+'</span><span class="v')}).join('')+'</div></article>';
+  }).join('')).join('')+'</div>';
+}
+function render(){
+  renderChips();
+  $('list').innerHTML=S.compact?renderTable():renderCards();
+  const n=S.sel.size;const t=$('tickets');const b=t.querySelector('.badge');
+  if(n){if(b)b.textContent=n;else t.insertAdjacentHTML('beforeend','<span class="badge">'+n+'</span>')}else if(b)b.remove();
+  placeMenu();stuck();
+}
+function placeMenu(){
+  const mn=$('menu');if(!mn)return;const p=mn.parentNode.querySelector('.pill');
+  mn.style.left=Math.max(8,p.offsetLeft+p.offsetWidth/2-92)+'px';mn.style.top=(p.offsetTop+p.offsetHeight+6)+'px';
+}
+function stuck(){
+  const top=sc.getBoundingClientRect().top;
+  document.querySelectorAll('.lh').forEach(h=>{
+    const sec=h.parentNode.getBoundingClientRect();
+    const is=sec.top<=top+0.5&&sec.bottom>top+h.offsetHeight;
+    h.classList.toggle('stuck',is);
+  });
+}
+sc.addEventListener('scroll',stuck,{passive:true});
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');
+  if(S.menu&&!(t&&(t.dataset.set||t.dataset.line))){S.menu=null;render();if(!t)return}
+  if(!t)return;
+  if(t.dataset.sp){S.sport=t.dataset.sp;if(!sp().markets.find(m=>m.id===S.mk))S.mk='mw';S.menu=null;render();return}
+  if(t.dataset.mk){if(t.dataset.mk==='smart'){S.smart=true}else{S.smart=false;S.mk=t.dataset.mk}render();return}
+  if(t.id==='live'){S.live=!S.live;render();return}
+  if(t.id==='tog'){S.compact=!S.compact;t.setAttribute('aria-checked',S.compact);if(S.compact)S.smart=false;else S.smart=true;S.menu=null;render();return}
+  if(t.dataset.line){S.menu=S.menu===t.dataset.line?null:t.dataset.line;render();return}
+  if(t.dataset.set){
+    const [s,,x]=t.dataset.set.split(/[\/|]/);SPORTS.find(z=>z.id===s).leagues.forEach(l=>l.line=+x);S.menu=null;render();
+    document.querySelectorAll('.tbl .row .odd:not(.lock)').forEach(o=>o.classList.add('flash'));return}
+  if(t.dataset.k){S.sel.has(t.dataset.k)?S.sel.delete(t.dataset.k):S.sel.add(t.dataset.k);render();return}
+  if(t.dataset.j){const [s,m]=t.dataset.j.split('/');S.sport=s;S.compact=true;$('tog').setAttribute('aria-checked','true');S.smart=false;S.mk=m;S.menu=null;render();
+    const tb=$('sports');sc.scrollTo({top:tb.offsetTop-8,behavior:'smooth'});return}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.menu){S.menu=null;render()}});
+window.addEventListener('resize',()=>{placeMenu();stuck()});
+
+// guide shortcuts
+const J=[['basket/mw','Basketball – Winner'],['hokej/mw','Ice Hockey – 1X2'],['pozemni/mw','Field Hockey – 1X2'],['hokej/tot','Ice Hockey – Totals'],['basket/tot','Basketball – Total Points'],['fotbal/tot','Football – Total Goals'],['tenis/mw','Tennis – Match Winner']];
+$('jump').innerHTML=J.map(([k,n])=>'<button data-j="'+k+'">'+n+'</button>').join('');
+
+// live behaviour: clocks tick, odds move
+setInterval(()=>{
+  SPORTS.forEach(s=>s.leagues.forEach(l=>l.ev.forEach(e=>{if(!e.live||e.ten)return;
+    if(e.cd){e.live[1]=e.live[1]>0?e.live[1]-1:12}else{e.live[1]+=1}})));
+  if(!S.menu)render();
+},15000);
+setInterval(()=>{
+  if(S.menu)return;
+  const pool=[];SPORTS.forEach(s=>s.leagues.forEach(l=>l.ev.forEach(e=>{if(e.live&&!e.lock&&e.mw)pool.push(e)})));
+  const e=pool[Math.floor(Math.random()*pool.length)];const i=Math.floor(Math.random()*e.mw.length);
+  const up=Math.random()>.5;const d=(Math.floor(Math.random()*3)+1)*.05;
+  e.mw[i]=Math.max(1.01,+(e.mw[i]+(up?d:-d)).toFixed(2));e.ch={i,t:up?'u':'d'};
+  e.mu=+(e.mu+(up?.05:-.05)).toFixed(2);
+  render();
+},6000);
+
+render();
+}
+</script>
+</body>
+</html>

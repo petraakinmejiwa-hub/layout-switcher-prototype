@@ -16,7 +16,7 @@
 :root{
   --brand:#ffdb01;--onbrand:#000;--nav:#0e0e11;--s2:#18181e;--s1:#22222a;--action:#363644;
   --a10:rgba(255,255,255,.1);--a20:rgba(255,255,255,.2);--c1:#fff;--c2:#dfdfe6;--c3:#b0b0c0;
-  --live:#17cf2f;--up:#2ec43f;--dn:#e5412b;
+  --live:#17cf2f;--up:#0e7c1d;--dn:#c42d16;--a20w:rgba(255,255,255,.2);--pin:#58585f;
   --stage:#ececf0;--ink:#16161c;--muted:#5d5d6b;
 }
 :root[data-theme=dark]{--stage:#2a2a31;--ink:#f2f2f5;--muted:#a6a6b4}
@@ -66,7 +66,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 #tw:not(.t) .mrow{padding-bottom:4px}
 /* table */
 .tbl{background:var(--s1)}
-.lh{position:sticky;top:0;z-index:5;height:32px;padding:0 12px;background:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto var(--ow) 44px;column-gap:0;align-items:center;font:600 12px Roboto,Arial,sans-serif;color:var(--c1)}
+.lh{position:sticky;top:0;z-index:5;height:32px;padding:0 12px;background:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto var(--ow) 44px;column-gap:0;align-items:center;font:600 12px Roboto,Arial,sans-serif;color:var(--c2)}
 .lh .lbl{margin-right:0}
 .lh.open{z-index:20}
 .lh .ln{padding-left:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
@@ -76,7 +76,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .lh .ln{grid-column:1}.lh .pill{grid-column:2}.lh .lbl{grid-column:3}.lh .pin{grid-column:4}
 .lh.stuck{box-shadow:0 4px 8px rgba(0,0,0,.35)}
 .lbl span{flex:1;text-align:center;font:600 12px Inter,Arial,sans-serif;color:var(--c2)}
-.pin{display:grid;place-items:center;color:var(--c3)}.lh .pin{justify-items:end;padding-right:9px}.pin svg{width:18px;height:18px}.odd.lock svg{width:16px;height:16px}.pill svg{width:12px;height:12px}.pill svg.dn{transform:rotate(180deg)}.pill.open svg.dn{transform:none}
+.pin{display:grid;place-items:center;color:var(--c3)}.lh .pin{justify-items:end;padding-right:9px;color:var(--pin)}.pin svg{width:18px;height:18px}.odd.lock svg{width:16px;height:16px}.pill svg{width:12px;height:12px}.pill svg.dn{transform:rotate(180deg)}.pill.open svg.dn{transform:none}
 .pill{height:24px;padding:0 6px 0 10px;border-radius:12px;border:1px solid var(--a20);display:flex;align-items:center;gap:2px;font:600 12px Roboto,Arial,sans-serif;margin-right:8px}
 .pill.open{border-color:var(--c1)}
 
@@ -89,7 +89,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .row::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:var(--a10)}
 .tc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:17px;gap:4px;font:600 12px/22px Inter,Arial,sans-serif;white-space:nowrap}.tc>span:empty{height:14px}
 .tc .clk{color:var(--live)}
-.tc svg{color:var(--c1);width:14px;height:14px}
+.tc svg{color:var(--c2);width:14px;height:14px}.tc.lv{color:var(--c2)}.tc.mid{justify-content:center;padding-top:0;color:var(--c1)}
 .nm{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:16px 0}
 .nm div{display:flex;gap:8px;justify-content:space-between;font:600 13px/15px Roboto,Arial,sans-serif}
 .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -120,7 +120,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 @keyframes swap{from{opacity:0;transform:translateY(5px)}}
 @keyframes glow{from{background:rgba(255,255,255,.08)}}
 .mr{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0}
-.mr svg{color:var(--c3);width:18px;height:18px;margin:3px}.mr span{background:rgba(255,255,255,.1);border-radius:4px;padding:4px;min-width:32px;text-align:center;font:600 12px/15px Inter,Arial,sans-serif;color:var(--c1)}
+.mr svg{color:var(--a20w);width:18px;height:18px;margin:3px}.mr span{background:var(--s2);border-radius:4px;padding:4px;min-width:32px;text-align:center;font:600 12px/15px Inter,Arial,sans-serif;color:var(--c2)}
 .all{display:block;margin:12px 8px 16px;width:calc(100% - 16px);height:44px;border-radius:6px;background:var(--a10);font:700 14px Roboto,Arial,sans-serif;letter-spacing:.02em}
 .empty{padding:28px 16px;text-align:center;color:var(--c3);font-size:13px;background:var(--s1)}
 /* cards (Compact off) */
@@ -308,7 +308,7 @@ function score(e){
 }
 function rowHTML(e,m,l){
   const s=score(e);
-  return '<div class="row" data-e="'+e.id+'"><div class="tc">'+(e.stream?IC.tv:'<span></span>')+'<span>'+(e.live?clock(e):e.t)+'</span></div>'+
+  return '<div class="row" data-e="'+e.id+'"><div class="tc'+(e.live?' lv':'')+(e.stream?'':' mid')+'">'+(e.stream?IC.tv:'')+'<span>'+(e.live?clock(e):e.t)+'</span></div>'+
    '<div class="nm"><div><span>'+e.h+'</span>'+s[0]+'</div><div><span>'+e.a+'</span>'+s[1]+'</div></div>'+
    '<i class="dv"></i><div class="od">'+oddsOf(e,m,l).map((o,i)=>oddHTML(o,keyOf(e,m,l,i))).join('')+'</div>'+
    '<div class="mr">'+IC.star+'<span>+'+e.more+'</span></div></div>';

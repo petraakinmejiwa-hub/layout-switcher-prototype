@@ -68,7 +68,13 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .lc{flex:none;height:28px;min-width:52px;padding:0 12px;border-radius:14px;background:var(--s2);color:var(--c2);font:700 13px Roboto,Arial,sans-serif;border:1px solid transparent}
 .lc.on{border-color:var(--brand);color:var(--c1)}
 @keyframes lin{from{opacity:0;transform:translateY(-4px)}}
-.chip.lsel{background:var(--s2);border-color:var(--brand);color:var(--c1);font:700 13px Roboto,Arial,sans-serif;gap:4px;padding:0 8px 0 12px;margin-left:-2px}.chip.lsel svg{width:14px;height:14px;color:var(--brand);transform:rotate(180deg)}.chip.lsel.open{background:var(--brand);color:#000}.chip.lsel.open svg{color:#000;transform:none}
+.split{display:flex;flex:none;border:1px solid var(--c3);border-radius:14px;background:var(--s2);overflow:hidden}
+.split .chip{border:0;border-radius:0;height:26px}
+.split .chip.mk.on{background:transparent;padding-right:10px}
+.split .lsel{position:relative;padding:0 10px 0 9px;gap:4px;color:var(--brand);font:700 13px Roboto,Arial,sans-serif;background:transparent}
+.split .lsel::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--a20)}
+.split .lsel svg{width:14px;height:14px;color:var(--brand);transform:rotate(180deg)}
+.split.open{border-color:var(--brand)}.split .lsel.open{background:var(--brand);color:#000}.split .lsel.open::before{display:none}.split .lsel.open svg{color:#000;transform:none}
 .chip.drop .lnv{font-weight:700;color:var(--brand)}.chip.drop.on{border-color:var(--brand)}.chip.drop svg{width:14px;height:14px;color:var(--brand);transform:rotate(180deg);margin-right:-4px}.chip.drop.open{background:var(--brand);color:#000}.chip.drop.open .lnv,.chip.drop.open svg{color:#000}.chip.drop.open svg{transform:none}
 #tw.t{margin:0 8px;background:var(--s1);border-radius:8px;overflow:clip}
 #tw:not(.t) .mrow{padding-bottom:4px}
@@ -330,7 +336,11 @@ function visible(l){return l.ev.filter(e=>S.live||!e.live)}
 
 function renderChips(){
   $('sports').innerHTML=SPORTS.map(s=>'<button class="chip sp'+(s.id===S.sport?' on':'')+'" data-sp="'+s.id+'">'+IC[s.ic]+s.name+'</button>').join('');
-  const ms=sp().markets.map(m=>{const on=!S.smart&&m.id===mkt().id;const drop=false;return '<button class="chip mk'+(on?' on':'')+(drop?' drop':'')+(drop&&S.menu==='chip'?' open':'')+'" data-mk="'+m.id+'"'+(drop&&on?' aria-haspopup="menu" aria-expanded="'+(S.menu==='chip')+'"':'')+'>'+m.name+'</button>'+(VAR==='chip'&&S.compact&&on&&m.kind==='tot'?'<button class="chip lsel'+(S.menu==='chip'?' open':'')+'" data-line="chip" aria-haspopup="menu" aria-expanded="'+(S.menu==='chip')+'" aria-label="Over/Under line '+curLine()+', change">'+curLine()+IC.chev+'</button>':'')}).join('');
+  const ms=sp().markets.map(m=>{const on=!S.smart&&m.id===mkt().id;
+    const chip='<button class="chip mk'+(on?' on':'')+'" data-mk="'+m.id+'">'+m.name+'</button>';
+    if(!(VAR==='chip'&&S.compact&&on&&m.kind==='tot'))return chip;
+    const open=S.menu==='chip';
+    return '<span class="split'+(open?' open':'')+'">'+chip+'<button class="chip lsel'+(open?' open':'')+'" data-line="chip" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="Over/Under line '+curLine()+', change">'+curLine()+IC.chev+'</button></span>'}).join('');
   $('markets').innerHTML='<button class="chip live'+(S.live?' on':'')+'" id="live" aria-pressed="'+S.live+'"><i></i>Live</button><span class="vdiv"></span>'+
     (S.compact?'':'<button class="chip mk'+(S.smart?' on':'')+'" data-mk="smart">Smart Odds</button>')+ms;
   {const ls=$('markets').querySelector('.lsel'),mk=$('markets');if(ls){const r=ls.offsetLeft+ls.offsetWidth+8-mk.clientWidth;if(r>mk.scrollLeft)mk.scrollLeft=r}}

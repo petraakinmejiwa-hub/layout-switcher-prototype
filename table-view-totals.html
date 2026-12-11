@@ -62,6 +62,8 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .chip.live.on i{background:var(--live)}
 .vdiv{width:1px;height:20px;background:var(--a20);flex:none}
 .mrow{height:44px;padding:0 8px;gap:4px}.mrow .vdiv{margin:0 4px}
+#tw{position:relative}
+.chip.drop .lnv{font-weight:700;color:var(--brand)}.chip.drop.on{border-color:var(--brand)}.chip.drop svg{width:14px;height:14px;color:var(--brand);transform:rotate(180deg);margin-right:-4px}.chip.drop.open{background:var(--brand);color:#000}.chip.drop.open .lnv,.chip.drop.open svg{color:#000}.chip.drop.open svg{transform:none}
 #tw.t{margin:0 8px;background:var(--s1);border-radius:8px;overflow:clip}
 #tw:not(.t) .mrow{padding-bottom:4px}
 /* table */
@@ -75,6 +77,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .lh .pill{display:none}.lh.first .pill,.lh.stuck .pill{display:flex}
 .lh .ln{grid-column:1}.lh .pill{grid-column:2}.lh .lbl{grid-column:3}.lh .pin{grid-column:4}
 .lh.stuck{box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.lbl.wl span{display:flex;flex-direction:column;align-items:center;line-height:13px;font-size:11px}.lbl.wl b{font:700 12px/14px Roboto,Arial,sans-serif;color:var(--c1)}
 .lbl span{flex:1;text-align:center;font:600 12px Inter,Arial,sans-serif;color:var(--c2)}
 .pin{display:grid;place-items:center;color:var(--c3)}.lh .pin{justify-items:end;padding-right:9px;color:var(--pin)}.pin svg{width:18px;height:18px}.odd.lock svg{width:16px;height:16px}.pill svg{width:14px;height:14px}.pill svg.dn{transform:rotate(180deg)}.pill.open svg.dn{transform:none}
 .pill{height:26px;padding:0 8px 0 10px;border-radius:13px;border:1px solid var(--brand);background:var(--action);color:var(--c1);display:flex;align-items:center;gap:4px;font:700 13px Roboto,Arial,sans-serif;margin-right:8px;box-shadow:0 0 0 3px rgba(255,219,1,.12)}
@@ -274,6 +277,8 @@ const S={sport:'hokej',mk:'tot',compact:true,live:true,smart:false,menu:null,sel
 SPORTS.forEach(sp=>sp.leagues.forEach(l=>l.ev.forEach(e=>{if(e.sel!=null)S.sel.add(e.id+'|mw|'+e.sel);if(e.tsel!=null)S.sel.add(e.id+'|tot'+l.line+'|'+e.tsel)})));
 
 const $=id=>document.getElementById(id);
+let VAR=location.hash==='#chip'?'chip':'header';
+const curLine=()=>sp().leagues[0].line;
 const sc=$('sc');
 const sp=()=>SPORTS.find(s=>s.id===S.sport);
 const mkt=()=>sp().markets.find(m=>m.id===S.mk)||sp().markets[0];
@@ -319,22 +324,23 @@ function visible(l){return l.ev.filter(e=>S.live||!e.live)}
 
 function renderChips(){
   $('sports').innerHTML=SPORTS.map(s=>'<button class="chip sp'+(s.id===S.sport?' on':'')+'" data-sp="'+s.id+'">'+IC[s.ic]+s.name+'</button>').join('');
-  const ms=sp().markets.map(m=>'<button class="chip mk'+(!S.smart&&m.id===mkt().id?' on':'')+'" data-mk="'+m.id+'">'+m.name+'</button>').join('');
+  const ms=sp().markets.map(m=>{const on=!S.smart&&m.id===mkt().id;const drop=VAR==='chip'&&m.kind==='tot'&&S.compact;return '<button class="chip mk'+(on?' on':'')+(drop?' drop':'')+(drop&&S.menu==='chip'?' open':'')+'" data-mk="'+m.id+'"'+(drop&&on?' aria-haspopup="menu" aria-expanded="'+(S.menu==='chip')+'"':'')+'>'+m.name+(drop?' <b class="lnv">'+curLine()+'</b>'+(on?IC.chev:''):'')+'</button>'}).join('');
   $('markets').innerHTML='<button class="chip live'+(S.live?' on':'')+'" id="live" aria-pressed="'+S.live+'"><i></i>Live</button><span class="vdiv"></span>'+
     (S.compact?'':'<button class="chip mk'+(S.smart?' on':'')+'" data-mk="smart">Smart Odds</button>')+ms;
   $('all').textContent=sp().all;
 }
+function menuHTML(m,lk){const l=sp().leagues[0];return '<div class="menu" id="menu" role="menu"><div class="cap">'+m.name+' · all events</div>'+linesFor(l,m).map(x=>'<button role="menuitemradio" aria-checked="'+(x===l.line)+'" class="'+(x===l.line?'on':'')+'" data-set="'+lk+'|'+x+'">Over/Under '+x+(x===l.line?IC.check:'')+'</button>').join('')+'</div>'}
 function renderTable(){
   const m=mkt();const w=m.kind==='3'?132:104;
   const ls=sp().leagues.filter(l=>visible(l).length);
   if(!ls.length)return '<div class="empty">No events. Turn Live back on to see live games.</div>';
   return '<div class="tbl" style="--ow:'+w+'px">'+ls.map((l,i)=>{
     const lk=sp().id+'/'+sp().leagues.indexOf(l);const open=S.menu===lk;
-    const pill=m.kind==='tot'?'<button class="pill'+(open?' open':'')+'" data-line="'+lk+'" aria-expanded="'+open+'" aria-label="Line '+l.line+' for all events, change">'+l.line+IC.chev+'</button>':'<span></span>';
+    const pill=m.kind==='tot'&&VAR==='header'?'<button class="pill'+(open?' open':'')+'" data-line="'+lk+'" aria-expanded="'+open+'" aria-label="Line '+l.line+' for all events, change">'+l.line+IC.chev+'</button>':'<span></span>';
     let menu='';
-    if(open)menu='<div class="menu" id="menu" role="menu"><div class="cap">'+m.name+' · all events</div>'+linesFor(l,m).map(x=>'<button role="menuitemradio" aria-checked="'+(x===l.line)+'" class="'+(x===l.line?'on':'')+'" data-set="'+lk+'|'+x+'">Over/Under '+x+(x===l.line?IC.check:'')+'</button>').join('')+'</div>';
+    if(open)menu=menuHTML(m,lk);
     return '<section><div class="lh'+(i===0?' first':'')+(open?' open':'')+'" data-lk="'+lk+'"><span class="ln">'+l.n+'</span>'+pill+
-      '<span class="lbl">'+m.lab.map(x=>'<span>'+x+'</span>').join('')+'</span><span class="pin">'+IC.pin+'</span>'+menu+'</div>'+
+      '<span class="lbl'+(m.kind==='tot'?' wl':'')+'">'+m.lab.map(x=>'<span>'+x+(m.kind==='tot'?'<b>'+l.line+'</b>':'')+'</span>').join('')+'</span><span class="pin">'+IC.pin+'</span>'+menu+'</div>'+
       visible(l).map(e=>rowHTML(e,m,l)).join('')+'</section>';
   }).join('')+'</div>';
 }
@@ -355,6 +361,7 @@ function renderCards(){
     }).join('')+'</section>').join('');
 }
 function render(){
+  const old=$('menu');if(old)old.remove();
   renderChips();
   const keep={};document.querySelectorAll('.mc').forEach(c=>{const m=c.querySelector('.mks');if(m&&m.scrollLeft)keep[c.dataset.e]=m.scrollLeft});
   $('tw').classList.toggle('t',S.compact);
@@ -362,6 +369,7 @@ function render(){
   for(const k in keep){const m=document.querySelector('.mc[data-e="'+k+'"] .mks');if(m)m.scrollLeft=keep[k]}
   const n=S.sel.size;const t=$('tickets');const b=t.querySelector('.badge');
   if(n){if(b)b.textContent=n;else t.insertAdjacentHTML('beforeend','<span class="badge">'+n+'</span>')}else if(b)b.remove();
+  if(S.menu==='chip'&&S.compact){$('tw').insertAdjacentHTML('beforeend',menuHTML(mkt(),S.sport+'/0'));const c=$('markets').querySelector('.drop'),mn=$('menu');mn.style.left=Math.max(8,Math.min($('tw').clientWidth-192,c.offsetLeft-$('markets').scrollLeft+c.offsetWidth/2-92))+'px';mn.style.top=(c.offsetTop+c.offsetHeight+6)+'px'}
   placeMenu();stuck();
 }
 // line change: changed odds fade up into place, row by row down the table (neutral, no colour)
@@ -373,7 +381,7 @@ function rollOdds(before){
   }));
 }
 function placeMenu(){
-  const mn=$('menu');if(!mn)return;const p=mn.parentNode.querySelector('.pill');
+  const mn=$('menu');if(!mn)return;const p=mn.parentNode.querySelector('.pill');if(!p)return;
   mn.style.left=Math.max(8,p.offsetLeft+p.offsetWidth/2-92)+'px';mn.style.top=(p.offsetTop+p.offsetHeight+6)+'px';
 }
 function stuck(){
@@ -388,10 +396,12 @@ sc.addEventListener('scroll',stuck,{passive:true});
 
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');
-  if(S.menu&&!(t&&(t.dataset.set||t.dataset.line))){S.menu=null;render();if(!t)return}
+  const wasChip=S.menu==='chip';
+  if(S.menu&&!(t&&(t.dataset.set||t.dataset.line||t.classList.contains('drop')))){S.menu=null;render();if(!t)return}
   if(!t)return;
   if(t.dataset.sp){S.sport=t.dataset.sp;if(!sp().markets.find(m=>m.id===S.mk))S.mk='mw';S.menu=null;render();return}
-  if(t.dataset.mk){if(t.dataset.mk==='smart'){S.smart=true}else{S.smart=false;S.mk=t.dataset.mk}render();return}
+  if(t.dataset.mk){if(t.classList.contains('drop')&&t.classList.contains('on')){S.menu=wasChip?null:'chip';render();return}
+    if(t.dataset.mk==='smart'){S.smart=true}else{S.smart=false;S.mk=t.dataset.mk}S.menu=null;render();return}
   if(t.id==='live'){S.live=!S.live;render();return}
   if(t.id==='tog'){S.compact=!S.compact;t.setAttribute('aria-checked',S.compact);if(S.compact)S.smart=false;else S.smart=true;S.menu=null;render();return}
   if(t.dataset.line){S.menu=S.menu===t.dataset.line?null:t.dataset.line;render();return}
@@ -401,6 +411,7 @@ document.addEventListener('click',ev=>{
     SPORTS.find(z=>z.id===s).leagues.forEach(l=>l.line=+x);S.menu=null;render();rollOdds(before);return}
   if(t.dataset.k){S.sel.has(t.dataset.k)?S.sel.delete(t.dataset.k):S.sel.add(t.dataset.k);render();return}
 });
+window.addEventListener('hashchange',()=>{VAR=location.hash==='#chip'?'chip':'header';S.menu=null;render()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.menu){S.menu=null;render()}});
 function fit(){const d=$('device');d.style.setProperty('--fit',Math.min(1,(innerHeight-32)/876,(innerWidth-32)/417).toFixed(3))}
 window.addEventListener('resize',()=>{fit();placeMenu();stuck()});fit();

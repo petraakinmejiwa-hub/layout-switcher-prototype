@@ -63,6 +63,11 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .vdiv{width:1px;height:20px;background:var(--a20);flex:none}
 .mrow{height:44px;padding:0 8px;gap:4px}.mrow .vdiv{margin:0 4px}
 #tw{position:relative}
+.lrow{display:flex;align-items:center;gap:6px;padding:0 8px 10px;overflow-x:auto;scrollbar-width:none;animation:lin .2s ease-out}.lrow::-webkit-scrollbar{display:none}.lrow[hidden]{display:none}
+.lrow>span{font:600 12px Inter,Arial,sans-serif;color:var(--c3);margin:0 4px 0 6px}
+.lc{flex:none;height:28px;min-width:52px;padding:0 12px;border-radius:14px;background:var(--s2);color:var(--c2);font:700 13px Roboto,Arial,sans-serif;border:1px solid transparent}
+.lc.on{border-color:var(--brand);color:var(--c1)}
+@keyframes lin{from{opacity:0;transform:translateY(-4px)}}
 .chip.drop .lnv{font-weight:700;color:var(--brand)}.chip.drop.on{border-color:var(--brand)}.chip.drop svg{width:14px;height:14px;color:var(--brand);transform:rotate(180deg);margin-right:-4px}.chip.drop.open{background:var(--brand);color:#000}.chip.drop.open .lnv,.chip.drop.open svg{color:#000}.chip.drop.open svg{transform:none}
 #tw.t{margin:0 8px;background:var(--s1);border-radius:8px;overflow:clip}
 #tw:not(.t) .mrow{padding-bottom:4px}
@@ -173,7 +178,7 @@ section>.row:last-child::after{display:none}
         <button class="tog" id="tog" role="switch" aria-checked="true">Compact <span class="sw"></span></button>
       </div>
       <div class="chips" id="sports"></div>
-      <div id="tw"><div class="chips mrow" id="markets"></div>
+      <div id="tw"><div class="chips mrow" id="markets"></div><div class="lrow" id="lines" role="radiogroup" aria-label="Over/Under line"></div>
       <div id="list"></div></div>
       <button class="all" id="all"></button>
     </div>
@@ -324,9 +329,12 @@ function visible(l){return l.ev.filter(e=>S.live||!e.live)}
 
 function renderChips(){
   $('sports').innerHTML=SPORTS.map(s=>'<button class="chip sp'+(s.id===S.sport?' on':'')+'" data-sp="'+s.id+'">'+IC[s.ic]+s.name+'</button>').join('');
-  const ms=sp().markets.map(m=>{const on=!S.smart&&m.id===mkt().id;const drop=VAR==='chip'&&m.kind==='tot'&&S.compact;return '<button class="chip mk'+(on?' on':'')+(drop?' drop':'')+(drop&&S.menu==='chip'?' open':'')+'" data-mk="'+m.id+'"'+(drop&&on?' aria-haspopup="menu" aria-expanded="'+(S.menu==='chip')+'"':'')+'>'+m.name+(drop?' <b class="lnv">'+curLine()+'</b>'+(on?IC.chev:''):'')+'</button>'}).join('');
+  const ms=sp().markets.map(m=>{const on=!S.smart&&m.id===mkt().id;const drop=false;return '<button class="chip mk'+(on?' on':'')+(drop?' drop':'')+(drop&&S.menu==='chip'?' open':'')+'" data-mk="'+m.id+'"'+(drop&&on?' aria-haspopup="menu" aria-expanded="'+(S.menu==='chip')+'"':'')+'>'+m.name+(drop?' <b class="lnv">'+curLine()+'</b>'+(on?IC.chev:''):'')+'</button>'}).join('');
   $('markets').innerHTML='<button class="chip live'+(S.live?' on':'')+'" id="live" aria-pressed="'+S.live+'"><i></i>Live</button><span class="vdiv"></span>'+
     (S.compact?'':'<button class="chip mk'+(S.smart?' on':'')+'" data-mk="smart">Smart Odds</button>')+ms;
+  const showL=VAR==='chip'&&S.compact&&!S.smart&&mkt().kind==='tot';
+  $('lines').hidden=!showL;
+  if(showL){const l=sp().leagues[0];$('lines').innerHTML='<span>Line</span>'+linesFor(l,mkt()).map(x=>'<button class="lc'+(x===l.line?' on':'')+'" role="radio" aria-checked="'+(x===l.line)+'" data-set="'+S.sport+'/0|'+x+'">'+x+'</button>').join('')}
   $('all').textContent=sp().all;
 }
 function menuHTML(m,lk){const l=sp().leagues[0];return '<div class="menu" id="menu" role="menu"><div class="cap">'+m.name+' · all events</div>'+linesFor(l,m).map(x=>'<button role="menuitemradio" aria-checked="'+(x===l.line)+'" class="'+(x===l.line?'on':'')+'" data-set="'+lk+'|'+x+'">Over/Under '+x+(x===l.line?IC.check:'')+'</button>').join('')+'</div>'}
